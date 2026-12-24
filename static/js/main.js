@@ -15,6 +15,7 @@ let originalSrc = null;
 
 const ALLOWED_TYPES = ["image/jpeg", "image/png"];
 const MAX_SIZE = 5 * 1024 * 1024;
+const REQUEST_TIMEOUT_MS = 180000; // 3 minutes (free server cold start ke liye)
 const HISTORY_KEY = "plantDoctorHistory";
 const MAX_HISTORY = 50;
 
@@ -93,19 +94,47 @@ analyzeBtn.addEventListener("click", async () => {
   const formData = new FormData();
   formData.append("image", selectedFile);
 
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
   let ok = false;
   try {
-    const res = await fetch("/predict", { method: "POST", body: formData });
-    const data = await res.json();
+    const res = await fetch("/predict", {
+      method: "POST",
+      body: formData,
+      signal: controller.signal,
+    });
 
-    if (!res.ok) throw new Error(data.error || "Something went wrong.");
+    // Pehle text lete hain, taaki HTML/khali response par clear error mile
+    const text = await res.text();
+    let data = null;
+    try {
+      data = JSON.parse(text);
+    } catch {
+      data = null;
+    }
+
+    if (!res.ok) {
+      const msg =
+        (data && data.error) ||
+        `Server error (${res.status}). The server may be starting up or out of memory. Please try again in a minute.`;
+      throw new Error(msg);
+    }
+    if (!data) {
+      throw new Error("Unexpected response from server. Please try again.");
+    }
 
     renderResult(data);
     addHistory(data);
     ok = true;
   } catch (err) {
-    showError(err.message);
+    if (err.name === "AbortError") {
+      showError("Server is taking too long. Please try again in a minute.");
+    } else {
+      showError(err.message || "Something went wrong.");
+    }
   } finally {
+    clearTimeout(timer);
     loader.classList.add("hidden");
     analyzeBtn.disabled = false;
     if (!ok) placeholder.classList.remove("hidden");
@@ -153,7 +182,8 @@ function setView(view) {
   document.querySelectorAll(".tab").forEach((t) =>
     t.classList.toggle("active", t.dataset.view === view)
   );
-  document.getElementById("resultImg").src = view === "gradcam" ? gradcamSrc : originalSrc;
+  document.getElementById("resultImg").src =
+    view === "gradcam" ? gradcamSrc : originalSrc;
 }
 
 // ---------- Prediction history (localStorage) ----------
@@ -190,7 +220,9 @@ function renderHistory() {
   document.getElementById("hHealthy").textContent = healthyCount;
   document.getElementById("hDisease").textContent = list.length - healthyCount;
 
-  document.getElementById("historyEmpty").classList.toggle("hidden", list.length > 0);
+  document
+    .getElementById("historyEmpty")
+    .classList.toggle("hidden", list.length > 0);
 
   const box = document.getElementById("historyList");
   box.innerHTML = "";
@@ -229,7 +261,7 @@ function hideError() {
 }
 
 function escapeHtml(str) {
-  return String(str).replace(/[&<>"']/g, (c) => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-  }[c]));
+  return String(str).replace(/[&<>"']/g, (c) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])
+  );
 }
