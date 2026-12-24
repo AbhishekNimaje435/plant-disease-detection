@@ -1,8 +1,10 @@
 # 🌿 Plant Doctor AI
 
-An AI-powered web application that detects plant leaf diseases from photos. Upload a leaf image, and the app predicts the disease with a confidence score, shows the top 3 likely classes, suggests a next step, and highlights the leaf area the model focused on using Grad-CAM.
+An AI-powered web application that detects plant leaf diseases from photos. Upload a leaf image and the app predicts the disease with a confidence score, shows the top 3 likely classes, suggests a next step, and highlights the leaf area the model focused on using Grad-CAM.
 
-**Live demo:** `https://<your-app>.onrender.com` *(replace after deployment)*
+**🔗 Live demo:** [https://plant-disease-detection-8wby.onrender.com](https://plant-disease-detection-8wby.onrender.com)
+
+> The free hosting instance sleeps when idle. The first request may take 30–60 seconds while the model loads.
 
 ---
 
@@ -138,11 +140,9 @@ Open `http://127.0.0.1:5000` in your browser.
 
 ---
 
-## ☁️ Deploy on Render
+## ☁️ Deployment
 
-1. Push the repo to GitHub.
-2. On Render, create a **New Web Service** and connect the repo.
-3. Use these settings:
+The app is deployed on Render as a Python Web Service.
 
 | Setting | Value |
 |---|---|
@@ -153,7 +153,7 @@ Open `http://127.0.0.1:5000` in your browser.
 | Environment Variable | `PYTHON_VERSION` = `3.11.9` |
 
 **Notes**
-- TensorFlow needs more memory than Render's free tier (512 MB). The Starter plan (2 GB) is recommended.
+- TensorFlow needs more memory than Render's free tier (512 MB). The Starter plan (2 GB) is recommended for reliable performance.
 - Free instances sleep when idle, so the first request can take 30–60 seconds.
 
 ---
