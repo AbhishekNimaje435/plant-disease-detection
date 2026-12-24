@@ -1,3 +1,8 @@
+import os
+os.environ.setdefault("TF_NUM_INTRAOP_THREADS", "1")
+os.environ.setdefault("TF_NUM_INTEROP_THREADS", "1")
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+
 import json
 import traceback
 
@@ -43,7 +48,6 @@ def json_error(message, status):
 
 @app.errorhandler(413)
 def too_large(_):
-    # File 5 MB se badi hone par Flask ka default HTML page nahi, JSON jaye
     return json_error("File is larger than 5 MB.", 413)
 
 
@@ -93,20 +97,34 @@ def predict():
             for i in top_idx
         ]
 
-        heatmap = make_gradcam_heatmap(arr, GRAD_MODEL, pred_index=best_idx)
-        gradcam_b64 = overlay_heatmap(img, heatmap)
-
         return jsonify(
             prediction=prettify(best_class),
             is_healthy="healthy" in best_class.lower(),
             confidence=round(float(probs[best_idx]) * 100, 2),
             top3=top3,
             recommendation=get_recommendation(best_class),
-            gradcam=gradcam_b64,
+            class_index=best_idx,
         )
     except Exception:
         traceback.print_exc()
         return json_error("Prediction failed on the server. Please try another image.", 500)
+
+
+@app.route("/gradcam", methods=["POST"])
+def gradcam():
+    file = request.files.get("image")
+    class_index = request.form.get("class_index", type=int)
+    if file is None or class_index is None:
+        return json_error("Missing image or class index.", 400)
+
+    try:
+        img = Image.open(file.stream).convert("RGB").resize(IMG_SIZE)
+        arr = np.expand_dims(np.array(img, dtype="float32"), axis=0)
+        heatmap = make_gradcam_heatmap(arr, GRAD_MODEL, pred_index=class_index)
+        return jsonify(gradcam=overlay_heatmap(img, heatmap))
+    except Exception:
+        traceback.print_exc()
+        return json_error("Could not generate heatmap.", 500)
 
 
 if __name__ == "__main__":
