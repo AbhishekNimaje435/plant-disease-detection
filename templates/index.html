@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plant Doctor AI</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="app">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="logo">
+        <div class="logo-icon">🌿</div>
+        <div class="logo-text">Plant<br>Doctor AI</div>
+      </div>
+
+      <nav class="nav">
+        <a class="nav-item" data-route="home" href="#home">🏠 Home</a>
+        <a class="nav-item" data-route="upload" href="#upload">☁️ Upload Image</a>
+        <a class="nav-item" data-route="history" href="#history">🕘 Prediction History</a>
+        <a class="nav-item" data-route="about" href="#about">ℹ️ About</a>
+      </nav>
+
+      <div class="sidebar-card">
+        <div class="sidebar-card-icon">🌱</div>
+        <p>Healthy Plants,<br>Greener Tomorrow</p>
+      </div>
+    </aside>
+
+    <main class="main">
+
+      <!-- ============ PAGE 1: HOME ============ -->
+      <section id="view-home" class="view">
+        <section class="hero">
+          <div class="hero-text">
+            <span class="pill">🌿 Smart AI for Healthy Plants</span>
+            <h1>Plant Doctor <span>AI</span></h1>
+            <p class="hero-sub">Detect plant diseases early and keep your plants healthy 🌱</p>
+            <a href="#upload" class="btn-cta">Upload Leaf Image →</a>
+          </div>
+          <div class="hero-art" aria-hidden="true"></div>
+        </section>
+
+        <section class="features">
+          <div class="feature">
+            <div class="feature-icon">🔍</div>
+            <div>
+              <h3>Disease Detection</h3>
+              <p>Identify plant diseases with AI accuracy</p>
+            </div>
+          </div>
+          <div class="feature">
+            <div class="feature-icon">🛡️</div>
+            <div>
+              <h3>Healthy Tips</h3>
+              <p>Get expert care tips for your plants</p>
+            </div>
+          </div>
+          <div class="feature">
+            <div class="feature-icon">📊</div>
+            <div>
+              <h3>Grad-CAM Insight</h3>
+              <p>See exactly which part of the leaf the AI looked at</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <h3>Upload a photo</h3>
+            <p>Take a clear picture of a single leaf in good light.</p>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <h3>Get the diagnosis</h3>
+            <p>The model predicts the disease with a confidence score.</p>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <h3>Act on the advice</h3>
+            <p>Follow the suggested action and track results in history.</p>
+          </div>
+        </section>
+
+        <section class="stats">
+          <div class="stat">
+            <span class="stat-num">15</span>
+            <span class="stat-label">Disease classes</span>
+          </div>
+          <div class="stat">
+            <span class="stat-num">~89%</span>
+            <span class="stat-label">Validation accuracy</span>
+          </div>
+          <div class="stat">
+            <span class="stat-num">3</span>
+            <span class="stat-label">Crops covered</span>
+          </div>
+        </section>
+      </section>
+
+      <!-- ============ PAGE 2: UPLOAD ============ -->
+      <section id="view-upload" class="view hidden">
+        <div class="page-head">
+          <span class="eyebrow">Analyzer</span>
+          <h1>Upload a Leaf Image</h1>
+          <p>Use a clear photo of a single leaf, against a plain background, for the best result.</p>
+        </div>
+
+        <div class="upload-layout">
+          <!-- Left: upload -->
+          <div class="upload-card">
+            <div id="dropzone" class="dropzone">
+              <div class="drop-icon">☁️</div>
+              <p><strong>Click here</strong> or drag &amp; drop a leaf image</p>
+              <small>JPG / PNG, max 5 MB</small>
+              <input type="file" id="fileInput" accept="image/jpeg,image/png" hidden>
+            </div>
+
+            <div id="previewWrap" class="preview-wrap hidden">
+              <img id="previewImg" alt="Leaf preview">
+            </div>
+
+            <button id="analyzeBtn" class="btn primary" disabled>Analyze Leaf</button>
+            <p id="errorMsg" class="error hidden"></p>
+          </div>
+
+          <!-- Right: result -->
+          <div class="result-col">
+            <div id="resultPlaceholder" class="placeholder">
+              <div class="placeholder-icon">🔬</div>
+              <h3>Your result will appear here</h3>
+              <p>Upload a leaf and click Analyze to see the diagnosis, confidence and advice.</p>
+            </div>
+
+            <section id="loader" class="panel loader hidden">
+              <div class="spinner"></div>
+              <p>AI is analyzing the leaf...</p>
+            </section>
+
+            <section id="result" class="panel result hidden">
+              <div class="result-head">
+                <div>
+                  <p class="label">Detected Disease</p>
+                  <h2 id="diseaseName">-</h2>
+                </div>
+                <span id="statusBadge" class="badge">-</span>
+              </div>
+
+              <div class="confidence">
+                <div class="conf-row">
+                  <span>Confidence</span>
+                  <strong id="confValue">0%</strong>
+                </div>
+                <div class="bar"><div id="confBar" class="bar-fill"></div></div>
+              </div>
+
+              <div class="recommend">
+                <h3>Suggested Action</h3>
+                <p id="recommendation">-</p>
+              </div>
+
+              <div class="top3">
+                <h3>Top 3 Predictions</h3>
+                <ul id="top3List"></ul>
+              </div>
+
+              <div class="view-toggle">
+                <button class="tab active" data-view="original">Original</button>
+                <button class="tab" data-view="gradcam">Grad-CAM Heatmap</button>
+              </div>
+              <div class="view-img">
+                <img id="resultImg" alt="Result view">
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ PAGE 3: HISTORY ============ -->
+      <section id="view-history" class="view hidden">
+        <div class="page-head history-head">
+          <div>
+            <span class="eyebrow">Records</span>
+            <h1>Prediction History</h1>
+            <p>Your recent scans are saved in this browser.</p>
+          </div>
+          <button id="clearHistory" class="btn-ghost">Clear history</button>
+        </div>
+
+        <div class="stats">
+          <div class="stat">
+            <span id="hTotal" class="stat-num">0</span>
+            <span class="stat-label">Total scans</span>
+          </div>
+          <div class="stat">
+            <span id="hHealthy" class="stat-num">0</span>
+            <span class="stat-label">Healthy</span>
+          </div>
+          <div class="stat">
+            <span id="hDisease" class="stat-num">0</span>
+            <span class="stat-label">Diseased</span>
+          </div>
+        </div>
+
+        <div id="historyEmpty" class="empty-state">
+          <div class="placeholder-icon">🕘</div>
+          <h3>No predictions yet</h3>
+          <p>Analyze a leaf and it will show up here.</p>
+          <a href="#upload" class="btn-cta">Go to Upload</a>
+        </div>
+
+        <div id="historyList" class="history-list"></div>
+      </section>
+
+      <!-- ============ PAGE 4: ABOUT ============ -->
+      <section id="view-about" class="view hidden">
+        <div class="page-head">
+          <span class="eyebrow">About</span>
+          <h1>About Plant Doctor AI</h1>
+          <p>An AI tool that helps farmers and gardeners spot leaf diseases early.</p>
+        </div>
+
+        <div class="about-grid">
+          <div class="about-card">
+            <h3>🎯 What it does</h3>
+            <p>Takes a photo of a leaf and predicts the disease, with a confidence score, top 3 likely classes and a suggested next step.</p>
+          </div>
+          <div class="about-card">
+            <h3>🧠 How it works</h3>
+            <p>A MobileNetV2 model, pre-trained on ImageNet, was fine-tuned on the PlantVillage dataset. Grad-CAM shows which area of the leaf influenced the decision.</p>
+          </div>
+          <div class="about-card">
+            <h3>🌾 Crops covered</h3>
+            <p>Tomato, Potato and Pepper (bell), across 15 disease and healthy classes.</p>
+          </div>
+          <div class="about-card">
+            <h3>🔒 Privacy</h3>
+            <p>Images are processed on the server to make the prediction. Prediction history is stored only in your browser.</p>
+          </div>
+        </div>
+
+        <div class="disclaimer">
+          <strong>Disclaimer:</strong> This tool is an assistant, not a replacement for an expert. Confirm the diagnosis and any treatment (especially fungicides) with your local Krishi Vigyan Kendra (KVK) or an agriculture expert.
+        </div>
+
+        <div class="about-card">
+          <h3>🛠️ Tech stack</h3>
+          <div class="tech-chips">
+            <span>TensorFlow</span><span>Keras</span><span>MobileNetV2</span>
+            <span>Grad-CAM</span><span>Flask</span><span>JavaScript</span><span>Render</span>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <p>Built with TensorFlow, MobileNetV2 &amp; Flask</p>
+      </footer>
+    </main>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
