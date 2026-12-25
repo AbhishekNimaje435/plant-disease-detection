@@ -11,6 +11,7 @@ const placeholder = document.getElementById("resultPlaceholder");
 
 let selectedFile = null;
 let originalSrc = null;
+let gradcamSrc = null;
 
 const ALLOWED_TYPES = ["image/jpeg", "image/png"];
 const MAX_SIZE = 5 * 1024 * 1024;
@@ -140,6 +141,8 @@ analyzeBtn.addEventListener("click", async () => {
 
 // ---------- Rendering result ----------
 function renderResult(data) {
+  gradcamSrc = data.gradcam ? "data:image/png;base64," + data.gradcam : null;
+
   document.getElementById("diseaseName").textContent = data.prediction;
   document.getElementById("confValue").textContent = data.confidence + "%";
   document.getElementById("recommendation").textContent =
@@ -157,7 +160,7 @@ function renderResult(data) {
     list.appendChild(li);
   });
 
-  document.getElementById("resultImg").src = originalSrc;
+  setView("original");
   result.classList.remove("hidden");
   placeholder.classList.add("hidden");
 
@@ -166,6 +169,20 @@ function renderResult(data) {
   requestAnimationFrame(() => (bar.style.width = data.confidence + "%"));
 
   result.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+// ---------- Tabs (Original / Grad-CAM) ----------
+document.querySelectorAll(".tab").forEach((tab) => {
+  tab.addEventListener("click", () => setView(tab.dataset.view));
+});
+
+function setView(view) {
+  if (view === "gradcam" && !gradcamSrc) view = "original";
+  document.querySelectorAll(".tab").forEach((t) =>
+    t.classList.toggle("active", t.dataset.view === view)
+  );
+  document.getElementById("resultImg").src =
+    view === "gradcam" ? gradcamSrc : originalSrc;
 }
 
 // ---------- Prediction history (localStorage) ----------
