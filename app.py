@@ -4,7 +4,6 @@ from PIL import Image
 from flask import Flask, render_template, request, jsonify
 from ai_edge_litert.interpreter import Interpreter
 
-from tflite_runtime.interpreter import Interpreter
 
 from config import IMG_SIZE, CLASS_NAMES_PATH
 from src.recommendations import get_recommendation
