@@ -581,3 +581,30 @@ body {
   .page-head h1 { font-size: 1.6rem; }
   .analyzer, .upload-card { padding: 20px; }
 }
+/* ---------- RESULT CARD: readable on light background ---------- */
+.result-col #result.result {
+  background: linear-gradient(160deg, #0b3a2a 0%, #062b1f 100%);
+  border: 1px solid rgba(255, 255, 255, .1);
+  color: #eafaf1;
+  box-shadow: 0 20px 50px rgba(6, 43, 31, .3);
+}
+
+.result-col #result .label { color: #9fd3b8; }
+.result-col #result h2 { color: #ffffff; }
+.result-col #result .conf-row,
+.result-col #result .conf-row span { color: #eafaf1; }
+.result-col #result .conf-row strong { color: #ffffff; }
+.result-col #result .recommend {
+  background: rgba(255, 255, 255, .07);
+  color: #eafaf1;
+}
+.result-col #result .recommend h3,
+.result-col #result .top3 h3 { color: #ffffff; }
+.result-col #result .top3 li {
+  color: #eafaf1;
+  border-bottom-color: rgba(255, 255, 255, .12);
+}
+.result-col #result .top3 li strong { color: #ffffff; }
+.result-col #result .tab { color: #9fd3b8; }
+.result-col #result .tab.active { background: rgba(255, 255, 255, .18); color: #ffffff; }
+.result-col #result .view-toggle { background: rgba(255, 255, 255, .08); }
