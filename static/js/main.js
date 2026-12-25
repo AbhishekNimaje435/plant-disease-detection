@@ -10,12 +10,11 @@ const result = document.getElementById("result");
 const placeholder = document.getElementById("resultPlaceholder");
 
 let selectedFile = null;
-let gradcamSrc = null;
 let originalSrc = null;
 
 const ALLOWED_TYPES = ["image/jpeg", "image/png"];
 const MAX_SIZE = 5 * 1024 * 1024;
-const REQUEST_TIMEOUT_MS = 180000; // 3 minutes
+const REQUEST_TIMEOUT_MS = 120000;
 const HISTORY_KEY = "plantDoctorHistory";
 const MAX_HISTORY = 50;
 
@@ -42,7 +41,6 @@ route();
 
 // ---------- Upload handling ----------
 dropzone.addEventListener("click", () => fileInput.click());
-
 fileInput.addEventListener("change", (e) => handleFile(e.target.files[0]));
 
 ["dragenter", "dragover"].forEach((evt) =>
@@ -123,13 +121,9 @@ analyzeBtn.addEventListener("click", async () => {
       throw new Error("Unexpected response from server. Please try again.");
     }
 
-    gradcamSrc = null;
     renderResult(data);
     addHistory(data);
     ok = true;
-
-    // Grad-CAM alag request mein aata hai, prediction ke baad
-    fetchGradcam(selectedFile, data.class_index);
   } catch (err) {
     if (err.name === "AbortError") {
       showError("Server is taking too long. Please try again in a minute.");
@@ -143,24 +137,6 @@ analyzeBtn.addEventListener("click", async () => {
     if (!ok) placeholder.classList.remove("hidden");
   }
 });
-
-// ---------- Grad-CAM (separate request) ----------
-async function fetchGradcam(file, classIndex) {
-  const fd = new FormData();
-  fd.append("image", file);
-  fd.append("class_index", classIndex);
-  try {
-    const res = await fetch("/gradcam", { method: "POST", body: fd });
-    const data = await res.json();
-    if (res.ok && data.gradcam) {
-      gradcamSrc = "data:image/png;base64," + data.gradcam;
-      const gradTab = document.querySelector('.tab[data-view="gradcam"]');
-      if (gradTab.classList.contains("active")) setView("gradcam");
-    }
-  } catch {
-    // Heatmap fail ho to sirf original dikhega, prediction par asar nahi
-  }
-}
 
 // ---------- Rendering result ----------
 function renderResult(data) {
@@ -181,7 +157,7 @@ function renderResult(data) {
     list.appendChild(li);
   });
 
-  setView("original");
+  document.getElementById("resultImg").src = originalSrc;
   result.classList.remove("hidden");
   placeholder.classList.add("hidden");
 
@@ -190,20 +166,6 @@ function renderResult(data) {
   requestAnimationFrame(() => (bar.style.width = data.confidence + "%"));
 
   result.scrollIntoView({ behavior: "smooth", block: "start" });
-}
-
-// ---------- Tabs (Original / Grad-CAM) ----------
-document.querySelectorAll(".tab").forEach((tab) => {
-  tab.addEventListener("click", () => setView(tab.dataset.view));
-});
-
-function setView(view) {
-  if (view === "gradcam" && !gradcamSrc) view = "original";
-  document.querySelectorAll(".tab").forEach((t) =>
-    t.classList.toggle("active", t.dataset.view === view)
-  );
-  document.getElementById("resultImg").src =
-    view === "gradcam" ? gradcamSrc : originalSrc;
 }
 
 // ---------- Prediction history (localStorage) ----------
